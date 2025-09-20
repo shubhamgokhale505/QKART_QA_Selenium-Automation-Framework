@@ -1,13 +1,11 @@
 package QKART_SANITY_LOGIN.Module1;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+import java.util.List;
 
 public class Home {
     RemoteWebDriver driver;
@@ -25,8 +23,26 @@ public class Home {
 
     public Boolean PerformLogout() throws InterruptedException {
         try {
-            // Find and click on the Logout Button
-            WebElement logout_button = driver.findElement(By.className("MuiButton-text"));
+            System.out.println("PerformLogout - before click - Current URL: " + driver.getCurrentUrl());
+
+        WebElement logout_button = null;
+
+        // Prefer a button with visible text "Logout"
+        try {
+            logout_button = driver.findElement(By.xpath("//button[normalize-space(.)='Logout' or contains(normalize-space(.),'Logout')]"));
+        } catch (Exception e) {
+            try {
+                logout_button = driver.findElement(By.linkText("Logout"));
+            } catch (Exception e2) {
+                // final fallback - original className
+                try {
+                    logout_button = driver.findElement(By.className("MuiButton-text"));
+                } catch (Exception e3) {
+                    System.out.println("PerformLogout - Logout button not found by any locator.");
+                    return false;
+                }
+            }
+        }
             logout_button.click();
 
             // Wait for Logout to Complete
