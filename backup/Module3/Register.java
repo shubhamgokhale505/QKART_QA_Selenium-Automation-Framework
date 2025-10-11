@@ -1,17 +1,6 @@
 package QKART_SANITY_LOGIN.Module1;
 
 import java.sql.Timestamp;
-<<<<<<< ours
-import java.time.Duration;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
-import org.openqa.selenium.support.ui.ExpectedCondition;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
-
-=======
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
@@ -20,7 +9,6 @@ import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
->>>>>>> theirs
 public class Register {
     RemoteWebDriver driver;
     String url = "https://crio-qkart-frontend-qa.vercel.app/register";
@@ -49,11 +37,7 @@ public class Register {
             // Concatenate the timestamp to string to form unique timestamp
             test_data_username = Username + "_" + String.valueOf(timestamp.getTime());
         else
-<<<<<<< ours
              test_data_username = Username;
-=======
-        test_data_username = Username;
->>>>>>> theirs
 
         // Type the generated username in the username field
         username_txt_box.sendKeys(test_data_username);
@@ -77,15 +61,7 @@ public class Register {
 
         // Click the register now button
         register_now_button.click();
-<<<<<<< ours
-
         // Wait for registration to complete
-        this.lastGeneratedUsername = test_data_username;
-        System.out.println("REGISTERED username: " + test_data_username);
-        
-=======
-        // Wait for registration to complete
->>>>>>> theirs
         Thread.sleep(3000);
 
 

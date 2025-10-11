@@ -1,13 +1,5 @@
 package QKART_SANITY_LOGIN.Module1;
 
-<<<<<<< ours
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import java.time.Duration;
-import java.util.List;
-=======
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +8,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
->>>>>>> theirs
 
 public class Home {
     RemoteWebDriver driver;
@@ -34,40 +25,6 @@ public class Home {
 
     public Boolean PerformLogout() throws InterruptedException {
         try {
-<<<<<<< ours
-            System.out.println("PerformLogout - before click - Current URL: " + driver.getCurrentUrl());
-
-        WebElement logout_button = null;
-
-        // Prefer a button with visible text "Logout"
-        try {
-            logout_button = driver.findElement(By.xpath("//button[normalize-space(.)='Logout' or contains(normalize-space(.),'Logout')]"));
-        } catch (Exception e) {
-            try {
-                logout_button = driver.findElement(By.linkText("Logout"));
-            } catch (Exception e2) {
-                // final fallback - original className
-                try {
-                    logout_button = driver.findElement(By.className("MuiButton-text"));
-                } catch (Exception e3) {
-                    System.out.println("PerformLogout - Logout button not found by any locator.");
-                    return false;
-                }
-            }
-        }
-            logout_button.click();
-
-            // Wait for Logout to Complete
-            Thread.sleep(3000);
-
-            return true;
-        } catch (Exception e) {
-            // Error while logout
-            return false;
-        }
-    }
-
-=======
             // Find and click on the Logout Button
             WebElement logout_button = driver.findElement(By.className("MuiButton-text"));
             logout_button.click();
@@ -91,6 +48,12 @@ public class Home {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
             // Clear the contents of the search box and Enter the product name in the search
             // box
+
+            WebElement searchBox = driver.findElement(By.xpath("(//input[@placeholder= 'Search for items/categories'])[1]"));
+            searchBox.clear();
+            searchBox.sendKeys(product);
+            Thread.sleep(4000);
+
             return true;
         } catch (Exception e) {
             System.out.println("Error while searching for a product: " + e.getMessage());
@@ -108,6 +71,10 @@ public class Home {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
             // Find all webelements corresponding to the card content section of each of
             // search results
+            searchResults = driver.findElements(By.xpath("//div[@class='MuiCardContent-root css-1qw96cp']"));
+                        
+
+
             return searchResults;
         } catch (Exception e) {
             System.out.println("There were no search results: " + e.getMessage());
@@ -125,6 +92,9 @@ public class Home {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
             // Check the presence of "No products found" text in the web page. Assign status
             // = true if the element is *displayed* else set status = false
+            WebElement noProductFound = driver.findElement(By.xpath("//h4[text()=' No products found '] "));
+            status = noProductFound.isDisplayed();
+
             return status;
         } catch (Exception e) {
             return status;
@@ -145,6 +115,26 @@ public class Home {
              * 
              * Return true if these operations succeeds
              */
+            List<WebElement> productTitleElement = driver.findElements(
+                    By.xpath("//p[@class='MuiTypography-root MuiTypography-body1 css-yg30e6']"));
+            List<WebElement> addToCartElement =
+                    driver.findElements(By.xpath("//button[text()='Add to cart']"));
+            
+            for (int i=0; i<productTitleElement.size(); i++){
+                WebElement titleElement = productTitleElement.get(i);
+                String title = titleElement.getText();
+
+                if (title.equals(productName)){
+                    WebElement addToCartButton = addToCartElement.get(i);
+                    addToCartButton.click();
+                    return true;
+
+                }
+
+            }
+
+
+
             System.out.println("Unable to find the given product");
             return false;
         } catch (Exception e) {
@@ -161,6 +151,8 @@ public class Home {
         try {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 05: MILESTONE 4
             // Find and click on the the Checkout button
+
+            
             return status;
         } catch (Exception e) {
             System.out.println("Exception while clicking on Checkout: " + e.getMessage());
@@ -219,5 +211,4 @@ public class Home {
             return false;
         }
     }
->>>>>>> theirs
 }

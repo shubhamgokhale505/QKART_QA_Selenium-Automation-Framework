@@ -26,6 +26,8 @@ public class SearchResult {
         // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
         // Find the element containing the title (product name) of the search result and
         // assign the extract title text to titleOfSearchResult
+        WebElement titleElement = parentElement.findElement(By.xpath(".//p[@class='MuiTypography-root MuiTypography-body1 css-yg30e6']"));
+        titleOfSearchResult =  titleElement.getText();
         return titleOfSearchResult;
     }
 
@@ -37,6 +39,11 @@ public class SearchResult {
 
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 04: MILESTONE 2
             // Find the link of size chart in the parentElement and click on it
+            WebElement sizeChart =
+                    parentElement.findElement(By.xpath(".//button[text()='Size chart']"));
+            sizeChart.click();
+            Thread.sleep(2000);
+
             return true;
         } catch (Exception e) {
             System.out.println("Exception while opening Size chart: " + e.getMessage());
@@ -75,6 +82,16 @@ public class SearchResult {
              * the element is "SIZE CHART". If the text "SIZE CHART" matches for the
              * element, set status = true , else set to false
              */
+
+             WebElement sizeChart = parentElement.findElement(By.xpath(".//button[text()='Size chart']"));
+            if (sizeChart.isDisplayed()){
+                String text = sizeChart.getText();
+                if(text.toUpperCase().equals("SIZE CHART")){
+                    status = true;
+                }
+            }
+
+
             return status;
         } catch (Exception e) {
             return status;
@@ -99,6 +116,33 @@ public class SearchResult {
              * Validate that the contents of expectedTableBody are present in the table body
              * in the same order
              */
+            for (int i = 4; i < expectedTableHeaders.size(); i++) {
+                String expectedTableHeader = expectedTableHeaders.get(i);
+                int col = i + 1;
+                WebElement tHeaderElement =
+                        driver.findElement(By.xpath("//table/thead/tr/th[" + col + "]"));
+                String actualTableHeader = tHeaderElement.getText();
+                if (!actualTableHeader.equals(expectedTableHeader)) {
+                    status = false;
+                }
+            }
+
+            for (int i=0; i < expectedTableBody.size(); i++){
+                List <String> rowList = expectedTableBody.get(i);
+
+                for (int j = 0; j < rowList.size(); j++) {
+
+                    int row = i + 1;
+                    int col = j + 1;
+                    String expectedTBodyValue = rowList.get(j);
+                    WebElement tBodyElement = driver
+                            .findElement(By.xpath("//table/tbody/tr[" + row + "]/td[" + col + "]"));
+                            String actualTBodyValue = tBodyElement.getText();
+                            if (!actualTBodyValue.equals(expectedTBodyValue)){
+                                status = false;
+                            }
+                }
+            }
             return status;
 
         } catch (Exception e) {
@@ -115,6 +159,10 @@ public class SearchResult {
         try {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 04: MILESTONE 2
             // If the size dropdown exists and is displayed return true, else return false
+
+            WebElement sizeDropDown = driver.findElement(By.id("uncontrolled-native"));
+            status = sizeDropDown.isDisplayed();
+            
             return status;
         } catch (Exception e) {
             return status;
