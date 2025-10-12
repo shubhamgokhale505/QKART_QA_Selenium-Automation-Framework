@@ -92,7 +92,11 @@ public class Checkout {
     public Boolean placeOrder() {
         try {
             // Find the "PLACE ORDER" button and click on it
-            List<WebElement> elements = driver.findElementsByClassName("css-177pwqq");
+            // WebElement ele = driver.findElement(By.xpath("//button[text()='PLACE ORDER']"));
+            // if (ele.isDisplayed()){
+            //     ele.click();
+            // }
+            List<WebElement> elements = driver.findElements(By.xpath("//button[text()='PLACE ORDER']"));
             for (WebElement element : elements) {
                 if (element.getText().equals("PLACE ORDER")) {
                     element.click();
