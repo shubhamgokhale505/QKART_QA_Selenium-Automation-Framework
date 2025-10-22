@@ -18,6 +18,7 @@ public class SearchResult {
     }
 
     /*
+<<<<<<< ours
      * Return title of the parentElement denoting the card content section of a search result
      */
     public String getTitleofResult() {
@@ -29,6 +30,13 @@ public class SearchResult {
                 By.xpath(".//p[@class='MuiTypography-root MuiTypography-body1 css-yg30e6']"));
         titleOfSearchResult = titleElement.getText();
 
+=======
+     * Return title of the parentElement denoting the card content section of a
+     * search result
+     */
+    public String getTitleofResult() {
+        String titleOfSearchResult = "";
+>>>>>>> theirs
         return titleOfSearchResult;
     }
 
@@ -77,6 +85,7 @@ public class SearchResult {
     public Boolean verifySizeChartExists() {
         Boolean status = false;
         try {
+<<<<<<< ours
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 04: MILESTONE 2
             /*
              * Check if the size chart element exists. If it exists, check if the text of the
@@ -93,6 +102,13 @@ public class SearchResult {
 
 
             }
+=======
+            /*
+             * Check if the size chart element exists. If it exists, check if the text of
+             * the element is "SIZE CHART". If the text "SIZE CHART" matches for the
+             * element, set status = true , else set to false
+             */
+>>>>>>> theirs
             return status;
         } catch (Exception e) {
             return status;
@@ -100,6 +116,7 @@ public class SearchResult {
     }
 
     /*
+<<<<<<< ours
      * Return Boolean if the table headers and body of the size chart matches the expected values
      */
     public Boolean validateSizeChartContents(List<String> expectedTableHeaders,
@@ -156,6 +173,24 @@ public class SearchResult {
             }
 
 
+=======
+     * Return Boolean if the table headers and body of the size chart matches the
+     * expected values
+     */
+    public Boolean validateSizeChartContents(List<String> expectedTableHeaders, List<List<String>> expectedTableBody,
+            WebDriver driver) {
+        Boolean status = true;
+        try {
+            /*
+             * Locate the table element when the size chart modal is open
+             * 
+             * Validate that the contents of expectedTableHeaders is present as the table
+             * header in the same order
+             * 
+             * Validate that the contents of expectedTableBody are present in the table body
+             * in the same order
+             */
+>>>>>>> theirs
             return status;
 
         } catch (Exception e) {
@@ -181,4 +216,8 @@ public class SearchResult {
             return status;
         }
     }
+<<<<<<< ours
 }
+=======
+}
+>>>>>>> theirs

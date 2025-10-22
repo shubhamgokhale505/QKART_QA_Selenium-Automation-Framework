@@ -1,5 +1,6 @@
 package QKART_SANITY_LOGIN.Module1;
 
+<<<<<<< ours
 import org.checkerframework.common.value.qual.EnsuresMinLenIf;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -8,6 +9,16 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+=======
+import java.util.ArrayList;
+import java.util.List;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+>>>>>>> theirs
 
 public class Home {
     RemoteWebDriver driver;
@@ -29,6 +40,7 @@ public class Home {
             WebElement logout_button = driver.findElement(By.className("MuiButton-text"));
             logout_button.click();
 
+            // SLEEP_STMT_10: Wait for Logout to complete
             // Wait for Logout to Complete
             Thread.sleep(3000);
 
@@ -40,6 +52,7 @@ public class Home {
     }
 
     /*
+<<<<<<< ours
      * Returns Boolean if searching for the given product name occurs without any errors
      */
     public Boolean searchForProduct(String product) {
@@ -55,6 +68,13 @@ public class Home {
 
 
 
+=======
+     * Returns Boolean if searching for the given product name occurs without any
+     * errors
+     */
+    public Boolean searchForProduct(String product) {
+        try {
+>>>>>>> theirs
             return true;
         } catch (Exception e) {
             System.out.println("Error while searching for a product: " + e.getMessage());
@@ -66,6 +86,7 @@ public class Home {
      * Returns Array of Web Elements that are search results and return the same
      */
     public List<WebElement> getSearchResults() {
+<<<<<<< ours
         List<WebElement> searchResults = new ArrayList<WebElement>() {};
         try {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
@@ -76,6 +97,11 @@ public class Home {
 
 
 
+=======
+        List<WebElement> searchResults = new ArrayList<WebElement>() {
+        };
+        try {
+>>>>>>> theirs
             return searchResults;
         } catch (Exception e) {
             System.out.println("There were no search results: " + e.getMessage());
@@ -110,10 +136,16 @@ public class Home {
      */
     public Boolean addProductToCart(String productName) {
         try {
+<<<<<<< ours
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 05: MILESTONE 4
             /*
              * Iterate through each product on the page to find the WebElement corresponding to the
              * matching productName
+=======
+            /*
+             * Iterate through each product on the page to find the WebElement corresponding
+             * to the matching productName
+>>>>>>> theirs
              * 
              * Click on the "ADD TO CART" button for that element
              * 
@@ -161,6 +193,7 @@ public class Home {
     }
 
     /*
+<<<<<<< ours
      * Return Boolean denoting the status of change quantity of product in cart operation
      */
     public Boolean changeProductQuantityinCart(String productName, int quantity) {
@@ -202,6 +235,17 @@ public class Home {
                     }
                 }
             }
+=======
+     * Return Boolean denoting the status of change quantity of product in cart
+     * operation
+     */
+    public Boolean changeProductQuantityinCart(String productName, int quantity) {
+        try {
+
+
+
+
+>>>>>>> theirs
             return false;
         } catch (Exception e) {
             if (quantity == 0)
@@ -211,7 +255,11 @@ public class Home {
         }
     }
 
+<<<<<<< ours
        /*
+=======
+    /*
+>>>>>>> theirs
      * Return Boolean denoting if the cart contains items as expected
      */
     public Boolean verifyCartContents(List<String> expectedCartContents) {
@@ -219,10 +267,17 @@ public class Home {
             WebElement cartParent = driver.findElement(By.className("cart"));
             List<WebElement> cartContents = cartParent.findElements(By.className("css-zgtx0t"));
 
+<<<<<<< ours
             ArrayList<String> actualCartContents = new ArrayList<String>() {};
             for (WebElement cartItem : cartContents) {
                 actualCartContents.add(
                         cartItem.findElement(By.className("css-1gjj37g")).getText().split("\n")[0]);
+=======
+            ArrayList<String> actualCartContents = new ArrayList<String>() {
+            };
+            for (WebElement cartItem : cartContents) {
+                actualCartContents.add(cartItem.findElement(By.className("css-1gjj37g")).getText().split("\n")[0]);
+>>>>>>> theirs
             }
 
             for (String expected : expectedCartContents) {
