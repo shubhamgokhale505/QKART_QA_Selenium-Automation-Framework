@@ -1080,117 +1080,95 @@ public class QkartSanity {
 
     public static Boolean TestCase11(RemoteWebDriver driver) throws InterruptedException {
         Boolean status = false;
-        
+
+        // Take screenshot at start
         takeScreenshot(driver, "START", "TestCase11");
-        logStatus("Start TestCase", "Test Case 11: Verify advertisements on thanks page", "DONE");
-    
-        try {
-            // Register new user
-            Register registration = new Register(driver);
-            registration.navigateToRegisterPage();
-            status = registration.registerUser("testUser", "abc@123", true);
-            if (!status) {
-                logStatus("TestCase 11", "Registration Failed", "FAIL");
-                takeScreenshot(driver, "END", "TestCase11");
-                return false;
-            }
-            lastGeneratedUserName = registration.lastGeneratedUsername;
-    
-            // Login
-            Login login = new Login(driver);
-            login.navigateToLoginPage();
-            status = login.PerformLogin(lastGeneratedUserName, "abc@123");
-            if (!status) {
-                logStatus("TestCase 11", "Login Failed", "FAIL");
-                takeScreenshot(driver, "END", "TestCase11");
-                return false;
-            }
-    
-            // Navigate to home and add product
-            Home homePage = new Home(driver);
-            homePage.navigateToHome();
-            homePage.searchForProduct("YONEX");
-            homePage.addProductToCart("YONEX Smash Badminton Racquet");
-    
-            // Checkout
-            homePage.clickCheckout();
-            Checkout checkoutPage = new Checkout(driver);
-            checkoutPage.addNewAddress("Addr line 1 addr Line 2 addr line 3");
-            checkoutPage.selectAddress("Addr line 1 addr Line 2 addr line 3");
-            checkoutPage.placeOrder();
-    
-            // Wait for thanks page
-            WebDriverWait wait = new WebDriverWait(driver, 30);
-            wait.until(ExpectedConditions.urlContains("/thanks"));
-    
-            // Wait for ads to load
-            Thread.sleep(5000);
-    
-            // Get iframe count
-            int iframeCount = driver.findElements(By.tagName("iframe")).size();
-            
-            if (iframeCount != 3) {
-                logStatus("TestCase 11", "Expected 3 ads, found: " + iframeCount, "FAIL");
-                takeScreenshot(driver, "END", "TestCase11");
-                return false;
-            }
-    
-            // Process each iframe by index
-            int qkartAds = 0;
-            int coronaAds = 0;
-    
-            for (int i = 0; i < iframeCount; i++) {
-                try {
-                    // Re-find iframe each time to avoid stale element
-                    driver.switchTo().frame(i);
-                    Thread.sleep(8000);
-                    
-                    // Check for Buy Now button
-                    List<WebElement> buttons = driver.findElements(By.xpath("//div[@class='action_buttons']//button[normalize-space()='Buy Now']"));
-                    
-                    if (buttons.size() > 0 && buttons.get(0).isDisplayed()) {
-                        buttons.get(0).click();
-                        qkartAds++;
-                        Thread.sleep(8000);
-                    } else {
-                        String pageContent = driver.getPageSource().toLowerCase();
-                        if (pageContent.contains("corona") || pageContent.contains("covid")) {
-                            coronaAds++;
-                            
-                        }
-                    }
-                    
-                    // Switch back to main content
-                    driver.switchTo().defaultContent();
-                    
-                } catch (Exception e) {
-                    driver.switchTo().defaultContent();
-                }
-            }
-    
-            // Verify counts
-            if (qkartAds == 2 && coronaAds == 1) {
-                status = true;
-                logStatus("TestCase 11", "Verified 2 QKART ads and 1 Corona ad", "PASS");
-            } else {
-                logStatus("TestCase 11", "Found " + qkartAds + " QKART ads, " + coronaAds + " Corona ads", "FAIL");
-                status = false;
-            }
-    
-        } catch (Exception e) {
-            logStatus("TestCase 11", "Exception: " + e.getMessage(), "FAIL");
-            e.printStackTrace();
-            status = false;
-        } finally {
-            try {
-                driver.switchTo().defaultContent();
-            } catch (Exception e) {
-                // Ignore
+
+        logStatus("Start TestCase", "Test Case 11: Check for advertisements", "DONE");
+
+        // Go to the Register page
+        Register registration = new Register(driver);
+        registration.navigateToRegisterPage();
+
+        // Register a new user
+        status = registration.registerUser("testUser", "abc@123", true);
+        if (!status) {
+            // Take screenshot on failure
+            takeScreenshot(driver, "FAIL", "TestCase11_RegistrationFailed");
+
+            logStatus("TestCase 11", "Test Case Failure. Happy Flow Test Failed", "FAIL");
+
+            // Take screenshot at end
+            takeScreenshot(driver, "END", "TestCase11");
+
+            return false;
+        }
+
+        // Save the username of the newly registered user
+        lastGeneratedUserName = registration.lastGeneratedUsername;
+
+        // Go to the login page
+        Login login = new Login(driver);
+        login.navigateToLoginPage();
+
+        // Login with the newly registered user's credentials
+        status = login.PerformLogin(lastGeneratedUserName, "abc@123");
+        if (!status) {
+            // Take screenshot on failure
+            takeScreenshot(driver, "FAIL", "TestCase05_LoginFailed");
+
+            logStatus("Step Failure", "User Perform Login Failed", status ? "PASS" : "FAIL");
+            logStatus("End TestCase", "Test Case 5: Happy Flow Test Failed : ",
+                    status ? "PASS" : "FAIL");
+
+            // Take screenshot at end
+            takeScreenshot(driver, "END", "TestCase11");
+
+            return false;
+        }
+
+        // Go to the home page
+        Home homePage = new Home(driver);
+        homePage.navigateToHome();
+
+        // Find required products by searching and add them to the user's cart
+        status = homePage.searchForProduct("Yonex");
+        homePage.addProductToCart("YONEX Smash Badminton Racquet");
+
+        // Click on the checkout button
+        homePage.clickCheckout();
+
+        // Add a new address on the Checkout page and select it
+        Checkout checkoutPage = new Checkout(driver);
+        checkoutPage.addNewAddress("Addr line 1 addr Line 2 addr line 3");
+        checkoutPage.selectAddress("Addr line 1 addr Line 2 addr line 3");
+
+        // Place the order
+        checkoutPage.placeOrder();
+        Thread.sleep(3000);
+
+        // Check if placing order redirected to the Thansk page
+        status = driver.getCurrentUrl().endsWith("/thanks");
+
+        List<WebElement> ads = driver.findElements(By.xpath("//iframe"));
+        status = ads.size() == 3;
+
+        if (status) {
+            for (int i = 0; i < 2; i++) {
+                driver.switchTo().frame(i);
+
+                WebElement buyNow = driver.findElement(By.xpath("//button[text()='Buy Now']"));
+                buyNow.click();
+                WebDriverWait wait = new WebDriverWait(driver, 5);
+                wait.until(ExpectedConditions.urlContains("/checkout"));
+
+                status = driver.getCurrentUrl().endsWith("/checkout");
+                driver.navigate().back();
+                driver.switchTo().parentFrame();
+
             }
         }
-    
-        takeScreenshot(driver, "END", "TestCase11");
-        logStatus("End TestCase", "Test Case 11", status ? "PASS" : "FAIL");
+        homePage.PerformLogout();
         return status;
     }
 
@@ -1205,94 +1183,94 @@ public class QkartSanity {
             // Execute Test Case 1
             driver = createDriver();
 
-            // totalTests += 1;
-            // status = TestCase01(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase01(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // // // Execute Test Case 2
-            // totalTests += 1;
-            // status = TestCase02(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase02(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
             // // // Execute Test Case 3
-            // totalTests += 1;
-            // status = TestCase03(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase03(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // // System.out.println("");
+            System.out.println("");
 
             // // // Execute Test Case 4
-            // totalTests += 1;
-            // status = TestCase04(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase04(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // // // Execute Test Case 5
-            // totalTests += 1;
-            // status = TestCase05(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase05(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // // // Execute Test Case 6
-            // totalTests += 1;
-            // status = TestCase06(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase06(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // // // Execute Test Case 7
-            // totalTests += 1;
-            // status = TestCase07(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase07(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
 
             // // Execute Test Case 8
-            // totalTests += 1;
-            // status = TestCase08(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase08(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // // Execute Test Case 9
-            // totalTests += 1;
-            // status = TestCase09(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            totalTests += 1;
+            status = TestCase09(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // // System.out.println("");
+            System.out.println("");
 
-            // // Execute Test Case 10
-            // totalTests += 1;
-            // status = TestCase10(driver);
-            // if (status) {
-            // passedTests += 1;
-            // }
+            // Execute Test Case 10
+            totalTests += 1;
+            status = TestCase10(driver);
+            if (status) {
+            passedTests += 1;
+            }
 
-            // System.out.println("");
+            System.out.println("");
 
             // Execute Test Case 11
             totalTests += 1;
