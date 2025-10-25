@@ -37,11 +37,7 @@ public class Register {
             // Concatenate the timestamp to string to form unique timestamp
             test_data_username = Username + "_" + String.valueOf(timestamp.getTime());
         else
-<<<<<<< ours
              test_data_username = Username;
-=======
-        test_data_username = Username;
->>>>>>> theirs
 
         // Type the generated username in the username field
         username_txt_box.sendKeys(test_data_username);
@@ -65,20 +61,18 @@ public class Register {
 
         // Click the register now button
         register_now_button.click();
-<<<<<<< ours
-
         // Wait for registration to complete
-        this.lastGeneratedUsername = test_data_username;
-        System.out.println("REGISTERED username: " + test_data_username);
-        
-        Thread.sleep(3000);
+        //Thread.sleep(8000);
 
-=======
-        // Wait for registration to complete
-        Thread.sleep(3000);
+        WebDriverWait wait = new WebDriverWait(driver, 8);
+        if(makeUsernameDynamic){
+            wait.until(ExpectedConditions.urlContains("/login"));
+
+        }else{
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("notistack-snackbar")));
+        }
 
         // SLEEP_STMT_06: Wait for new user to get created in the backend
->>>>>>> theirs
 
         this.lastGeneratedUsername = test_data_username;
 

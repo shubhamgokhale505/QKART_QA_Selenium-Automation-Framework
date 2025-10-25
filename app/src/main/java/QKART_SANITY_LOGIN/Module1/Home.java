@@ -1,6 +1,5 @@
 package QKART_SANITY_LOGIN.Module1;
 
-<<<<<<< ours
 import org.checkerframework.common.value.qual.EnsuresMinLenIf;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -9,16 +8,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-=======
-import java.util.ArrayList;
-import java.util.List;
-
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
->>>>>>> theirs
 
 public class Home {
     RemoteWebDriver driver;
@@ -52,7 +41,6 @@ public class Home {
     }
 
     /*
-<<<<<<< ours
      * Returns Boolean if searching for the given product name occurs without any errors
      */
     public Boolean searchForProduct(String product) {
@@ -64,17 +52,21 @@ public class Home {
                     By.xpath("(//input[@placeholder='Search for items/categories'])[1]"));
             searchBox.click();
             searchBox.sendKeys(product);
-            Thread.sleep(4000);
+            // Thread.sleep(4000);
+
+            WebDriverWait wait = new WebDriverWait(driver, 4);
+            wait.until(driver -> {
+
+                List<WebElement> searchResults = driver
+                        .findElements(By.xpath("//div[@class='MuiCardContent-root css-1qw96cp']"));
 
 
+                List<WebElement> noResultsMessage =
+                        driver.findElements(By.xpath("//h4[text()=' No products found ']"));
 
-=======
-     * Returns Boolean if searching for the given product name occurs without any
-     * errors
-     */
-    public Boolean searchForProduct(String product) {
-        try {
->>>>>>> theirs
+
+                return (searchResults.size() > 0 || noResultsMessage.size() > 0);
+            });
             return true;
         } catch (Exception e) {
             System.out.println("Error while searching for a product: " + e.getMessage());
@@ -86,7 +78,6 @@ public class Home {
      * Returns Array of Web Elements that are search results and return the same
      */
     public List<WebElement> getSearchResults() {
-<<<<<<< ours
         List<WebElement> searchResults = new ArrayList<WebElement>() {};
         try {
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 03: MILESTONE 1
@@ -97,11 +88,6 @@ public class Home {
 
 
 
-=======
-        List<WebElement> searchResults = new ArrayList<WebElement>() {
-        };
-        try {
->>>>>>> theirs
             return searchResults;
         } catch (Exception e) {
             System.out.println("There were no search results: " + e.getMessage());
@@ -136,16 +122,10 @@ public class Home {
      */
     public Boolean addProductToCart(String productName) {
         try {
-<<<<<<< ours
             // TODO: CRIO_TASK_MODULE_TEST_AUTOMATION - TEST CASE 05: MILESTONE 4
             /*
              * Iterate through each product on the page to find the WebElement corresponding to the
              * matching productName
-=======
-            /*
-             * Iterate through each product on the page to find the WebElement corresponding
-             * to the matching productName
->>>>>>> theirs
              * 
              * Click on the "ADD TO CART" button for that element
              * 
@@ -193,7 +173,6 @@ public class Home {
     }
 
     /*
-<<<<<<< ours
      * Return Boolean denoting the status of change quantity of product in cart operation
      */
     public Boolean changeProductQuantityinCart(String productName, int quantity) {
@@ -219,15 +198,60 @@ public class Home {
 
                         int actualQuantity = Integer.parseInt(actualQuantityText);
                         if (quantity > actualQuantity) {
-                            WebElement plusButton =
-                                    parentElement.findElement(By.xpath("./div[2]/div[1]/button[2]"));
+                            WebElement plusButton = parentElement
+                                    .findElement(By.xpath("./div[2]/div[1]/button[2]"));
                             plusButton.click();
-                            Thread.sleep(5000);
+
+                            // REMOVED: Thread.sleep(5000);
+                            // REMOVED: SLEEP_STMT_11
+
+                            // NEW CODE: Wait for quantity to be updated after clicking plus button
+                            int expectedQuantity = actualQuantity + 1;
+                            WebDriverWait wait = new WebDriverWait(driver, 5);
+                            wait.until(driver -> {
+                                WebElement updatedQuantityElement =
+                                        parentElement.findElement(By.xpath("./div[2]/div[1]/div"));
+                                String updatedQuantityText = updatedQuantityElement.getText();
+                                int updatedQuantity = Integer.parseInt(updatedQuantityText);
+                                return updatedQuantity == expectedQuantity;
+                            });
+
                         } else if (quantity < actualQuantity) {
-                            WebElement minusButton = 
-                                    parentElement.findElement(By.xpath("./div[2]/div[1]/button[1]"));
+                            WebElement minusButton = parentElement
+                                    .findElement(By.xpath("./div[2]/div[1]/button[1]"));
                             minusButton.click();
-                            Thread.sleep(5000);
+
+                            // REMOVED: Thread.sleep(5000);
+                            // REMOVED: SLEEP_STMT_11
+
+                            // NEW CODE: Wait for quantity to be updated after clicking minus button
+                            int expectedQuantity = actualQuantity - 1;
+                            WebDriverWait wait = new WebDriverWait(driver, 5);
+
+                            // Special handling when quantity becomes 0 (item removed from cart)
+                            if (expectedQuantity == 0) {
+                                wait.until(driver -> {
+                                    List<WebElement> remainingItems = driver.findElements(
+                                            By.xpath("//div[@class='MuiBox-root css-1gjj37g']"));
+                                    // Check if the item is removed from the cart
+                                    for (WebElement item : remainingItems) {
+                                        WebElement itemTitle =
+                                                item.findElement(By.xpath("./div[1]"));
+                                        if (itemTitle.getText().equals(productName)) {
+                                            return false; // Item still exists
+                                        }
+                                    }
+                                    return true; // Item removed successfully
+                                });
+                            } else {
+                                wait.until(driver -> {
+                                    WebElement updatedQuantityElement = parentElement
+                                            .findElement(By.xpath("./div[2]/div[1]/div"));
+                                    String updatedQuantityText = updatedQuantityElement.getText();
+                                    int updatedQuantity = Integer.parseInt(updatedQuantityText);
+                                    return updatedQuantity == expectedQuantity;
+                                });
+                            }
 
                         } else if (quantity == actualQuantity) {
                             break;
@@ -235,18 +259,7 @@ public class Home {
                     }
                 }
             }
-=======
-     * Return Boolean denoting the status of change quantity of product in cart
-     * operation
-     */
-    public Boolean changeProductQuantityinCart(String productName, int quantity) {
-        try {
-
-
-
-
->>>>>>> theirs
-            return false;
+            return true;
         } catch (Exception e) {
             if (quantity == 0)
                 return true;
@@ -255,11 +268,7 @@ public class Home {
         }
     }
 
-<<<<<<< ours
-       /*
-=======
     /*
->>>>>>> theirs
      * Return Boolean denoting if the cart contains items as expected
      */
     public Boolean verifyCartContents(List<String> expectedCartContents) {
@@ -267,17 +276,10 @@ public class Home {
             WebElement cartParent = driver.findElement(By.className("cart"));
             List<WebElement> cartContents = cartParent.findElements(By.className("css-zgtx0t"));
 
-<<<<<<< ours
             ArrayList<String> actualCartContents = new ArrayList<String>() {};
             for (WebElement cartItem : cartContents) {
                 actualCartContents.add(
                         cartItem.findElement(By.className("css-1gjj37g")).getText().split("\n")[0]);
-=======
-            ArrayList<String> actualCartContents = new ArrayList<String>() {
-            };
-            for (WebElement cartItem : cartContents) {
-                actualCartContents.add(cartItem.findElement(By.className("css-1gjj37g")).getText().split("\n")[0]);
->>>>>>> theirs
             }
 
             for (String expected : expectedCartContents) {
