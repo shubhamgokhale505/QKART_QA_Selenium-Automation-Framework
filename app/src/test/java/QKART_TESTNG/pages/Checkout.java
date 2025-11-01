@@ -67,12 +67,12 @@ public class Checkout {
              * Iterate through all the address boxes to find the address box with matching
              * text, addressToSelect and click on it
              */
-            WebElement address = driver.findElementByXPath(
+            WebElement address = driver.findElement(By.xpath(
                     String.format("//p[@class = 'MuiTypography-root MuiTypography-body1 css-yg30e6' and text()= '%s']",
-                            addressToSelect));
+                            addressToSelect)));
             address.click();
 
-            return false;
+            return true;
         } catch (Exception e) {
             System.out.println("Exception Occurred while selecting the given address: " + e.getMessage());
             return false;
